@@ -20,7 +20,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .stat-num { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
 
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; transition: border-color .2s, transform .2s, box-shadow .2s; }
-.card:hover { border-color: #cfc5ac; transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(60, 48, 20, .35); }
+a.card-link:hover .card { border-color: #cfc5ac; transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(60, 48, 20, .35); }
 .card-foot { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); }
 
 .group-label { padding-block: 16px 4px; }
@@ -36,3 +36,15 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   .job-years { flex-basis: auto; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card { transition: none; } }
+
+a.card-link { text-decoration: none; color: inherit; display: block; border-radius: 16px; }
+a.card-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.more { margin-top: 4px; }
+a.card-link:hover .more { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.points { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 6px; list-style: disc; }
+.points li { display: list-item; }
+.points li::marker { color: #c9a227; }
+.detail { margin-inline: auto; width: 100%; }
+.meta { padding-block: 20px; border-block: 1px solid var(--line); }
+.flow-panel { background: var(--butter); border-radius: 20px; }
+.flow-step { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; height: 100%; }

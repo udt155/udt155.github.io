@@ -1,25 +1,45 @@
-import {useCallback, useRef} from 'react';
-import {Badge} from '@astryxdesign/core/Badge';
-import {Button} from '@astryxdesign/core/Button';
-import {Grid} from '@astryxdesign/core/Grid';
-import {Heading} from '@astryxdesign/core/Heading';
-import {HStack} from '@astryxdesign/core/HStack';
-import {Link} from '@astryxdesign/core/Link';
-import {Text} from '@astryxdesign/core/Text';
-import {VStack} from '@astryxdesign/core/VStack';
-import {awards, education, experience, focus, highlights, profile, projects, publications, skills} from './content';
-import {palette} from './theme';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import {
+  awards,
+  education,
+  experience,
+  focus,
+  highlights,
+  profile,
+  projects,
+  publications,
+  skills,
+} from "./content";
+import { palette } from "./theme";
+import { details } from "./details";
+import type { Job, Project } from "./content";
 
 const nav = [
-  ['Work', '#projects'],
-  ['Publications', '#publications'],
-  ['Experience', '#experience'],
-  ['Contact', '#contact'],
+  ["Work", "#projects"],
+  ["Publications", "#publications"],
+  ["Experience", "#experience"],
+  ["Contact", "#contact"],
 ];
 
 function Nav() {
   return (
-    <HStack as="header" className="nav" paddingInline={6} paddingBlock={3} hAlign="between" vAlign="center" gap={4}>
+    <HStack
+      as="header"
+      className="nav"
+      paddingInline={6}
+      paddingBlock={3}
+      hAlign="between"
+      vAlign="center"
+      gap={4}
+    >
       <Link href="#top" color="primary" weight="bold" className="brand">
         Urvish Trivedi
       </Link>
@@ -41,8 +61,8 @@ function ArmFigure() {
     const doc = ref.current?.contentDocument;
     if (!doc) return;
     const label = doc.querySelector('label[for="intensity"]');
-    if (label) label.textContent = 'arm length';
-    const style = doc.createElement('style');
+    if (label) label.textContent = "arm length";
+    const style = doc.createElement("style");
     style.textContent = `:root{--ground:${palette.butter} !important;--ink:${palette.ink} !important;--muted:${palette.ink2} !important;--line:transparent !important;
         --hairline-plate:${palette.butter};--hairline-hi:${palette.ink};--hairline-edge:#8d826a;--hairline-mid:#bfb294;--hairline-lo:#e2d5ad}
       body{background:transparent;padding:0;min-height:0;display:block;font-family:Figtree,system-ui,sans-serif}
@@ -51,9 +71,10 @@ function ArmFigure() {
       #theme,#rules,#means,.controls>span.label{display:none}
       .controls{margin-top:4px}`;
     doc.head.append(style);
-    const main = doc.querySelector('main')!;
+    const main = doc.querySelector("main")!;
     const fit = () => {
-      if (ref.current) ref.current.style.height = main.getBoundingClientRect().height + 'px';
+      if (ref.current)
+        ref.current.style.height = main.getBoundingClientRect().height + "px";
     };
     fit();
     new ResizeObserver(fit).observe(main);
@@ -68,7 +89,8 @@ function ArmFigure() {
         className="arm-frame"
       />
       <Text type="supporting" color="secondary" justify="center">
-        Point at a block and the robot picks it up. Move, then hold still, and it sets the block down there, even on top of another block.
+        Point at a block and the robot picks it up. Move, then hold still, and
+        it sets the block down there, even on top of another block.
       </Text>
     </VStack>
   );
@@ -76,7 +98,7 @@ function ArmFigure() {
 
 function Hero() {
   return (
-    <Grid columns={{minWidth: 340, max: 2}} gap={10} align="center">
+    <Grid columns={{ minWidth: 340, max: 2 }} gap={10} align="center">
       <VStack gap={5}>
         <HStack gap={2} vAlign="center">
           <Badge label="PhD, Robotics" variant="yellow" />
@@ -85,13 +107,25 @@ function Hero() {
           </Text>
         </HStack>
         <Heading level={1} type="display-1" textWrap="balance">
-          Robots and data systems for the <mark className="hl">physical world</mark>.
+          Robots and data systems for the{" "}
+          <mark className="hl">physical world</mark>.
         </Heading>
-        <Text type="large" color="secondary" as="p" display="block" textWrap="pretty">
+        <Text
+          type="large"
+          color="secondary"
+          as="p"
+          display="block"
+          textWrap="pretty"
+        >
           {profile.summary}
         </Text>
         <HStack gap={3} wrap="wrap" vAlign="center">
-          <Button variant="primary" size="lg" label="See my work" href="#projects" />
+          <Button
+            variant="primary"
+            size="lg"
+            label="See my work"
+            href="#projects"
+          />
           <Button size="lg" label="Get in touch" href="#contact" />
         </HStack>
         <HStack gap={4} wrap="wrap">
@@ -113,7 +147,7 @@ function Hero() {
 
 function Highlights() {
   return (
-    <Grid columns={{minWidth: 200, max: 4}} gap={0} className="stats">
+    <Grid columns={{ minWidth: 200, max: 4 }} gap={0} className="stats">
       {highlights.map((h) => (
         <VStack key={h.label} gap={1} padding={5} className="stat">
           <Text size="3xl" weight="bold" className="stat-num">
@@ -126,7 +160,15 @@ function Highlights() {
   );
 }
 
-function SectionHead({id, title, intro}: {id: string; title: string; intro?: React.ReactNode}) {
+function SectionHead({
+  id,
+  title,
+  intro,
+}: {
+  id: string;
+  title: string;
+  intro?: React.ReactNode;
+}) {
   return (
     <VStack gap={2} maxWidth={720}>
       <Heading level={2} id={id} type="display-3">
@@ -154,27 +196,27 @@ function Projects() {
           <Badge key={f} label={f} />
         ))}
       </HStack>
-      <Grid columns={{minWidth: 320, max: 3}} gap={5}>
+      <Grid columns={{ minWidth: 320, max: 3 }} gap={5}>
         {projects.map((p) => (
-          <VStack key={p.title} gap={3} padding={6} className="card">
-            <Text type="supporting" color="secondary" weight="medium">
-              {p.where} · {p.years}
-            </Text>
-            <Heading level={3}>{p.title}</Heading>
-            <Text color="secondary" as="p" display="block" textWrap="pretty">
-              {p.text}
-            </Text>
-            <VStack gap={3} className="card-foot">
-              <Text type="supporting" color="secondary">
-                {p.tags.join('  ·  ')}
+          <a key={p.title} href={`#work-${p.slug}`} className="card-link">
+            <VStack gap={3} padding={6} className="card" height="100%">
+              <Text type="supporting" color="secondary" weight="medium">
+                {p.where} · {p.years}
               </Text>
-              {p.link && (
-                <Link href={p.link.href} isExternalLink weight="semibold">
-                  {p.link.label}
-                </Link>
-              )}
+              <Heading level={3}>{p.title}</Heading>
+              <Text color="secondary" as="p" display="block" textWrap="pretty">
+                {p.text}
+              </Text>
+              <VStack gap={3} className="card-foot">
+                <Text type="supporting" color="secondary">
+                  {p.tags.join("  ·  ")}
+                </Text>
+                <Text weight="semibold" className="more">
+                  Read more →
+                </Text>
+              </VStack>
             </VStack>
-          </VStack>
+          </a>
         ))}
       </Grid>
     </VStack>
@@ -189,7 +231,8 @@ function Publications() {
         title="Publications"
         intro={
           <>
-            Peer-reviewed papers, a book chapter and an open dataset. The current list with citations is on{' '}
+            Peer-reviewed papers, a book chapter and an open dataset. The
+            current list with citations is on{" "}
             <Link href={profile.links.scholar} isExternalLink>
               Google Scholar
             </Link>
@@ -199,7 +242,12 @@ function Publications() {
       />
       {publications.map((g) => (
         <VStack key={g.group} gap={1}>
-          <Text type="label" color="secondary" weight="semibold" className="group-label">
+          <Text
+            type="label"
+            color="secondary"
+            weight="semibold"
+            className="group-label"
+          >
             {g.group}
           </Text>
           {g.items.map((p) => (
@@ -210,7 +258,13 @@ function Publications() {
                 </Text>
                 <VStack gap={1}>
                   {p.href ? (
-                    <Link href={p.href} isExternalLink color="primary" weight="semibold" isStandalone>
+                    <Link
+                      href={p.href}
+                      isExternalLink
+                      color="primary"
+                      weight="semibold"
+                      isStandalone
+                    >
                       {p.title}
                     </Link>
                   ) : (
@@ -235,31 +289,81 @@ function Publications() {
   );
 }
 
+function JobRow({ job }: { job: Job }) {
+  const [open, setOpen] = useState(false);
+  const all = job.groups.flatMap((g) => g.points);
+  const preview = all.slice(0, 2);
+  const more = all.length - preview.length;
+  return (
+    <HStack gap={6} vAlign="start" className="job">
+      <Text type="code" color="secondary" className="job-years">
+        {job.years}
+      </Text>
+      <VStack gap={2}>
+        <VStack gap={0.5}>
+          <Heading level={3}>{job.role}</Heading>
+          <Text weight="medium">{job.org}</Text>
+        </VStack>
+        <Text color="secondary" as="p" display="block" textWrap="pretty">
+          {job.summary}
+        </Text>
+        {open ? (
+          job.groups.map((g, i) => (
+            <VStack key={i} gap={1}>
+              {g.title && <Text weight="semibold">{g.title}</Text>}
+              <ul className="points">
+                {g.points.map((pt) => (
+                  <li key={pt}>
+                    <Text color="secondary">{pt}</Text>
+                  </li>
+                ))}
+              </ul>
+            </VStack>
+          ))
+        ) : (
+          <ul className="points">
+            {preview.map((pt) => (
+              <li key={pt}>
+                <Text color="secondary">{pt}</Text>
+              </li>
+            ))}
+          </ul>
+        )}
+        {more > 0 && (
+          <HStack>
+            <Button
+              variant="ghost"
+              size="sm"
+              label={open ? "Show less ↑" : `Read more (${more} more) ↓`}
+              onClick={() => setOpen(!open)}
+            />
+          </HStack>
+        )}
+      </VStack>
+    </HStack>
+  );
+}
+
 function Experience() {
   return (
     <VStack gap={6}>
       <SectionHead id="experience" title="Experience" />
       <VStack gap={0}>
         {experience.map((e) => (
-          <HStack key={e.role} gap={6} vAlign="start" className="job">
-            <Text type="code" color="secondary" className="job-years">
-              {e.years}
-            </Text>
-            <VStack gap={1}>
-              <Heading level={3}>{e.role}</Heading>
-              <Text weight="medium">{e.org}</Text>
-              <Text color="secondary" as="p" display="block" textWrap="pretty">
-                {e.text}
-              </Text>
-            </VStack>
-          </HStack>
+          <JobRow key={e.role} job={e} />
         ))}
       </VStack>
-      <Grid columns={{minWidth: 300, max: 2}} gap={10}>
+      <Grid columns={{ minWidth: 300, max: 2 }} gap={10}>
         <VStack gap={3}>
           <Heading level={3}>Education</Heading>
           {education.map((e) => (
-            <HStack key={e.degree} gap={4} hAlign="between" vAlign="start" className="row">
+            <HStack
+              key={e.degree}
+              gap={4}
+              hAlign="between"
+              vAlign="start"
+              className="row"
+            >
               <VStack gap={0.5}>
                 <Text weight="semibold">{e.degree}</Text>
                 <Text type="supporting" color="secondary">
@@ -275,7 +379,13 @@ function Experience() {
         <VStack gap={3}>
           <Heading level={3}>Awards</Heading>
           {awards.map((a, i) => (
-            <HStack key={i} gap={4} hAlign="between" vAlign="start" className="row">
+            <HStack
+              key={i}
+              gap={4}
+              hAlign="between"
+              vAlign="start"
+              className="row"
+            >
               <Text weight="semibold">{a.name}</Text>
               <Text type="code" color="secondary">
                 {a.year}
@@ -286,12 +396,12 @@ function Experience() {
       </Grid>
       <VStack gap={3}>
         <Heading level={3}>Toolbox</Heading>
-        <Grid columns={{minWidth: 220, max: 4}} gap={6}>
+        <Grid columns={{ minWidth: 220, max: 4 }} gap={6}>
           {skills.map((s) => (
             <VStack key={s.group} gap={1}>
               <Text weight="semibold">{s.group}</Text>
               <Text color="secondary" as="p" display="block">
-                {s.items.join(', ')}
+                {s.items.join(", ")}
               </Text>
             </VStack>
           ))}
@@ -308,20 +418,41 @@ function Contact() {
         Let's build something that moves.
       </Heading>
       <Text type="large" as="p" display="block" textWrap="pretty">
-        I'm open to research collaborations and roles in robotics, physical AI and field inspection.
+        I'm open to research collaborations and roles in robotics, physical AI
+        and field inspection.
       </Text>
       <HStack gap={3} wrap="wrap" vAlign="center">
-        <Button variant="primary" size="lg" label="Email me" href={`mailto:${profile.email}`} />
+        <Button
+          variant="primary"
+          size="lg"
+          label="Email me"
+          href={`mailto:${profile.email}`}
+        />
         <Text weight="medium">{profile.email}</Text>
       </HStack>
       <HStack gap={4} wrap="wrap">
-        <Link href={profile.links.linkedin} isExternalLink weight="semibold" color="primary">
+        <Link
+          href={profile.links.linkedin}
+          isExternalLink
+          weight="semibold"
+          color="primary"
+        >
           LinkedIn
         </Link>
-        <Link href={profile.links.scholar} isExternalLink weight="semibold" color="primary">
+        <Link
+          href={profile.links.scholar}
+          isExternalLink
+          weight="semibold"
+          color="primary"
+        >
           Google Scholar
         </Link>
-        <Link href={profile.links.github} isExternalLink weight="semibold" color="primary">
+        <Link
+          href={profile.links.github}
+          isExternalLink
+          weight="semibold"
+          color="primary"
+        >
           GitHub
         </Link>
       </HStack>
@@ -329,11 +460,188 @@ function Contact() {
   );
 }
 
+function ProjectPage({ p }: { p: Project }) {
+  const d = details[p.slug];
+  const i = projects.indexOf(p);
+  const next = projects[(i + 1) % projects.length];
+  return (
+    <VStack gap={8} maxWidth={860} className="detail">
+      <Link href="#projects" color="secondary" weight="medium">
+        ← All work
+      </Link>
+      <VStack gap={3}>
+        <Text type="supporting" color="secondary" weight="medium">
+          {p.where}
+        </Text>
+        <Heading level={1} type="display-2" textWrap="balance">
+          {p.title}
+        </Heading>
+        <Text
+          type="large"
+          color="secondary"
+          as="p"
+          display="block"
+          textWrap="pretty"
+        >
+          {p.text}
+        </Text>
+      </VStack>
+      <Grid columns={{ minWidth: 220, max: 3 }} gap={5} className="meta">
+        <VStack gap={1}>
+          <Text type="label" color="secondary">
+            When
+          </Text>
+          <Text weight="medium">{d.when}</Text>
+        </VStack>
+        <VStack gap={1}>
+          <Text type="label" color="secondary">
+            Role
+          </Text>
+          <Text weight="medium">{d.role}</Text>
+        </VStack>
+        <VStack gap={1}>
+          <Text type="label" color="secondary">
+            Stack
+          </Text>
+          <HStack gap={1} wrap="wrap">
+            {d.stack.map((t) => (
+              <Badge key={t} label={t} />
+            ))}
+          </HStack>
+        </VStack>
+      </Grid>
+      <VStack gap={3} padding={6} className="flow-panel">
+        <Text type="label" weight="semibold">
+          {d.flowTitle}
+        </Text>
+        <Grid columns={{ minWidth: 140, max: d.flow.length }} gap={3}>
+          {d.flow.map((f, k) => (
+            <VStack key={f.name} gap={1} padding={4} className="flow-step">
+              <Text type="code" color="secondary">
+                {String(k + 1).padStart(2, "0")}
+              </Text>
+              <Text weight="semibold">{f.name}</Text>
+              <Text type="supporting" color="secondary">
+                {f.text}
+              </Text>
+            </VStack>
+          ))}
+        </Grid>
+      </VStack>
+      <VStack gap={3}>
+        <Heading level={2}>The problem</Heading>
+        {d.problem.map((t) => (
+          <Text
+            key={t}
+            type="large"
+            color="secondary"
+            as="p"
+            display="block"
+            textWrap="pretty"
+          >
+            {t}
+          </Text>
+        ))}
+      </VStack>
+      <VStack gap={3}>
+        <Heading level={2}>What I built</Heading>
+        {d.built.map((b) => (
+          <Text
+            key={b.lead}
+            type="large"
+            color="secondary"
+            as="p"
+            display="block"
+            textWrap="pretty"
+          >
+            <Text type="large" weight="semibold" color="primary">
+              {b.lead}
+            </Text>{" "}
+            {b.text}
+          </Text>
+        ))}
+      </VStack>
+      <VStack gap={3}>
+        <Heading level={2}>Why it matters</Heading>
+        {d.why.map((t) => (
+          <Text
+            key={t}
+            type="large"
+            color="secondary"
+            as="p"
+            display="block"
+            textWrap="pretty"
+          >
+            {t}
+          </Text>
+        ))}
+      </VStack>
+      {p.link && (
+        <HStack>
+          <Button
+            label={`Read it: ${p.link.label} ↗`}
+            href={p.link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          />
+        </HStack>
+      )}
+      <a href={`#work-${next.slug}`} className="card-link">
+        <VStack gap={1} padding={6} className="card">
+          <Text type="label" color="secondary">
+            Next
+          </Text>
+          <Heading level={3}>{next.title} →</Heading>
+        </VStack>
+      </a>
+    </VStack>
+  );
+}
+
+function useHash() {
+  const [hash, setHash] = useState(() => location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  return hash;
+}
+
 export default function App() {
+  const hash = useHash();
+  const project = projects.find((p) => hash === `#work-${p.slug}`);
+  useEffect(() => {
+    if (project) scrollTo({ top: 0 });
+    else if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash, project]);
+  if (project)
+    return (
+      <VStack id="top">
+        <Nav />
+        <VStack
+          as="main"
+          gap={10}
+          paddingInline={6}
+          paddingBlock={10}
+          maxWidth={1200}
+          className="page"
+        >
+          <ProjectPage p={project} />
+        </VStack>
+      </VStack>
+    );
   return (
     <VStack id="top">
       <Nav />
-      <VStack as="main" gap={10} paddingInline={6} paddingBlock={10} maxWidth={1200} className="page">
+      <VStack
+        as="main"
+        gap={10}
+        paddingInline={6}
+        paddingBlock={10}
+        maxWidth={1200}
+        className="page"
+      >
         <Hero />
         <Highlights />
         <Projects />

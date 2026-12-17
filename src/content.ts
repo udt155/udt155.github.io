@@ -26,6 +26,7 @@ export const focus = [
 ];
 
 export type Project = {
+  slug: string;
   title: string;
   where: string;
   years: string;
@@ -36,6 +37,7 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: 'lidar-mapping',
     title: 'LiDAR 3D mapping for building inspection',
     where: 'SJUR Solutions',
     years: '2024 – now',
@@ -43,6 +45,7 @@ export const projects: Project[] = [
     tags: ['LiDAR', 'RTAB-Map', 'SLAM', 'Point clouds'],
   },
   {
+    slug: 'disaster-response',
     title: 'Aerial and ground robots for disaster response',
     where: 'SJUR Solutions',
     years: '2024 – now',
@@ -50,6 +53,7 @@ export const projects: Project[] = [
     tags: ['Drones', 'Field robotics', 'Inspection'],
   },
   {
+    slug: 'rag-building-codes',
     title: 'Self-hosted RAG for building codes',
     where: 'SJUR Solutions',
     years: '2024 – now',
@@ -57,6 +61,7 @@ export const projects: Project[] = [
     tags: ['RAG', 'vLLM', 'Docker', 'Vector DB'],
   },
   {
+    slug: 'multimodal-data',
     title: 'Multi-modal data for AI remote inspection',
     where: 'SJUR Solutions',
     years: '2024 – now',
@@ -64,6 +69,7 @@ export const projects: Project[] = [
     tags: ['Data acquisition', 'Computer vision', 'Datasets'],
   },
   {
+    slug: 'redundancy-resolution',
     title: 'Human-inspired redundancy resolution',
     where: 'CARRT Lab, USF',
     years: '2016 – 2024',
@@ -72,6 +78,7 @@ export const projects: Project[] = [
     link: {label: 'IEEE Xplore', href: 'https://ieeexplore.ieee.org/document/11658067'},
   },
   {
+    slug: 'mocap-dataset',
     title: 'CARRT motion-capture dataset',
     where: 'CARRT Lab, USF',
     years: '2023',
@@ -80,6 +87,7 @@ export const projects: Project[] = [
     link: {label: 'Zenodo', href: 'https://doi.org/10.5281/zenodo.8034000'},
   },
   {
+    slug: 'haptic-teleoperation',
     title: 'Haptic teleoperation of assistive arms',
     where: 'CARRT Lab, USF',
     years: 'PhD research',
@@ -87,6 +95,7 @@ export const projects: Project[] = [
     tags: ['Haptics', 'Teleoperation', 'Visual servoing'],
   },
   {
+    slug: 'learning-from-demonstration',
     title: 'Robot learning from human demonstration',
     where: 'CARRT Lab, USF',
     years: 'PhD research',
@@ -95,6 +104,7 @@ export const projects: Project[] = [
     link: {label: 'ASME IMECE 2021', href: 'https://doi.org/10.1115/IMECE2021-71643'},
   },
   {
+    slug: 'haptic-sleeves',
     title: 'Musical haptic sleeves',
     where: 'CARRT Lab, USF',
     years: '2019',
@@ -210,24 +220,105 @@ export const publications: {group: string; items: Publication[]}[] = [
   },
 ];
 
-export const experience = [
+export type Job = {
+  role: string;
+  org: string;
+  years: string;
+  summary: string;
+  groups: {title?: string; points: string[]}[];
+};
+
+export const experience: Job[] = [
   {
     role: 'System Design Engineer, Inspection Robotics',
     org: 'SJUR Solutions, Tampa FL',
     years: 'Jun 2024 – now',
-    text: 'Lead research on robotic construction-site inspection: LiDAR 3D mapping, drone surveys, a secure permit and inspection platform (iOS + Azure) built with Florida counties, data pipelines and dashboards, a RAG assistant over inspection codes, and a knowledge graph of the codebase for faster onboarding.',
+    summary:
+      'I lead research on robotic systems for construction-site inspection across Florida, and the data, AI and software that turn what the robots capture into decisions inspectors can act on.',
+    groups: [
+      {
+        title: 'Robotics and 3D perception',
+        points: [
+          'Built a computer-vision system for 3D structural mapping of homes with iPad Pro / iPhone Pro LiDAR on RTAB-Map SLAM, producing point clouds inspectors can view in 3D, measure point to point, and check for compliance.',
+          'Deployed and managed drones and ground robots for residential inspections and post-hurricane disaster surveys, giving inspectors fast data for damage assessment and recovery.',
+        ],
+      },
+      {
+        title: 'Data and AI',
+        points: [
+          'Leading acquisition and structuring of a multi-modal dataset (drone footage, LiDAR scans, contractor and inspector video from active job sites) for annotation and computer-vision training in AI remote inspection.',
+          'Sourced and structured contractor permit documents into a ground-truth dataset for an AI plan-review pipeline.',
+          'Designed and deployed a RAG system over six mechanical, electrical and structural inspection manuals: vector-database schema, embeddings, self-hosted LLM inference on vLLM in Docker, and per-user access control.',
+          'Turned the company codebase into a knowledge graph with Graphify and built a natural-language query interface that shortens onboarding for new engineers.',
+        ],
+      },
+      {
+        title: 'Platform and people',
+        points: [
+          'Partnered with several Florida counties to design a secure, permit-centric inspection platform with an iOS front end and an Azure back end.',
+          'Integrated county government APIs for permit, contractor and jurisdiction data, and designed the MySQL schema and queries behind the inspector dashboard and mobile app.',
+          'Ran research with customers, contractors, inspectors and municipal commissioners, and turned field feedback into product and system design decisions from requirements through delivery.',
+        ],
+      },
+    ],
   },
   {
     role: 'Graduate Research Assistant',
     org: 'CARRT Lab, University of South Florida',
     years: 'Aug 2016 – May 2024',
-    text: 'Rehabilitation and assistive robotics: human-inspired manipulation for 10–13 DOF robots, Vicon and IMU motion capture, haptic teleoperation, Mask R-CNN and RL on Baxter and Kinova, and VR/AR on Oculus, HoloLens and Magic Leap.',
+    summary:
+      'Eight years of rehabilitation and assistive robotics research: humanlike motion for high-DOF arms, haptic teleoperation, robot learning, and VR/AR, from algorithms to hardware.',
+    groups: [
+      {
+        title: 'Humanlike manipulation for 10–13 DOF robots',
+        points: [
+          'Designed, implemented and tested manipulation algorithms inspired by human behaviour, covering trajectory optimization and coordinated upper-body control.',
+          'Developed a Weighted Least Norm / gradient projection planner that generates joint trajectories closely matching human ones.',
+          'Built a 10-DOF human upper-body model with C++, OpenSim 4.1 and MATLAB.',
+          'Led Vicon motion-capture data acquisition and published the open CARRT dataset on Zenodo, after prototyping IMU-based body tracking.',
+          'Built behaviours for grasping, pick and place, reorientation, door opening, bimanual manipulation, and visual and tactile servoing.',
+        ],
+      },
+      {
+        title: 'Haptic teleoperation',
+        points: [
+          'Built Phantom Omni force-feedback teleoperation for a 9-DOF wheelchair-mounted arm and the Baxter robot.',
+          'Implemented collision-aware force feedback combined with image-based visual servoing (IBVS, SIFT).',
+          'Modelled human-inspired grasp-force profiles from daily-living demonstrations using Baxter’s joint torque sensing.',
+        ],
+      },
+      {
+        title: 'Robot learning and perception',
+        points: [
+          'Published research on robot learning from human demonstration of activities of daily living.',
+          'Human pose estimation and object recognition with Mask R-CNN, and reinforcement-learning planning on Baxter and a 7-DOF Kinova arm, in ROS with C++ and Python.',
+        ],
+      },
+      {
+        title: 'VR, AR and wearables',
+        points: [
+          'Developed VR/AR applications for iPad, Oculus, HoloLens and Magic Leap, with MongoDB for data.',
+          'Designed and tuned haptic feedback for Oculus interaction tasks such as simulated painting and sweeping.',
+          'Built vibrotactile musical sleeves for people with hearing impairment (ACM PETRA 2019).',
+        ],
+      },
+    ],
   },
   {
     role: 'Mechanical Engineering Intern',
     org: 'TE Connectivity, North Carolina',
     years: 'Summer 2015',
-    text: 'Failure analysis, IEC-standard testing, and Ansys thermal and structural modeling of high-voltage cable components.',
+    summary: 'Reliability engineering for high-voltage cable components.',
+    groups: [
+      {
+        points: [
+          'Reverse-engineered cable clamps and blocks to find failure modes and improve reliability under high voltage.',
+          'Ran mechanical and electromechanical tests to IEC standards and developed new test methods.',
+          'Modelled oil-filled terminations, connectors and cables thermally and structurally in Ansys Workbench.',
+          'Applied tolerance analysis and FEA to refine designs and support GD&T drawings.',
+        ],
+      },
+    ],
   },
 ];
 
