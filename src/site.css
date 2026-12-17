@@ -1,6 +1,9 @@
 /* Page-level rules Astryx components don't cover: the ivory page, the sticky nav, panels and rows. */
 :root {
-  --ivory: #faf6ec; --paper: #fffdf7; --line: #e7dfcb; --ink: #1e1c17; --yellow: #f5c83b; --butter: #fcefc2;
+  --ivory: #faf6ec; --paper: #fffdf7; --line: #e7dfcb; --ink: #1e1c17; --yellow: #f5c83b; --butter: #fcefc2; --edge: #cfc5ac; --hl-ink: #1e1c17;
+}
+:root[data-mode="dark"] {
+  --ivory: #15130f; --paper: #1e1b16; --line: #332f27; --ink: #f4eee1; --butter: #262014; --edge: #4a4438; --hl-ink: #15130f;
 }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; background: var(--ivory); }
 body { background: var(--ivory); color: var(--ink); overflow-x: clip; }
@@ -10,7 +13,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .brand { font-family: 'Space Grotesk', sans-serif; font-size: 18px; }
 .page { margin-inline: auto; width: 100%; }
 
-.hl { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); color: inherit; padding-inline: 2px; }
+.hl { color: inherit; background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); padding-inline: 2px; }
 
 .figure-panel { background: var(--butter); border-radius: 20px; }
 .arm-frame { width: 100%; min-height: 360px; border: 0; display: block; background: transparent; }
@@ -20,7 +23,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .stat-num { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
 
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; transition: border-color .2s, transform .2s, box-shadow .2s; }
-a.card-link:hover .card { border-color: #cfc5ac; transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(60, 48, 20, .35); }
+a.card-link:hover .card { border-color: var(--edge); transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(60, 48, 20, .35); }
 .card-foot { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); }
 
 .group-label { padding-block: 16px 4px; }
@@ -28,7 +31,8 @@ a.card-link:hover .card { border-color: #cfc5ac; transform: translateY(-2px); bo
 .pub-year { flex: 0 0 3.5em; padding-top: 2px; }
 .job-years { flex: 0 0 11em; padding-top: 6px; }
 
-.contact { background: var(--yellow); border-radius: 24px; }
+.contact { background: var(--yellow); border-radius: 24px; --color-text-primary: #1e1c17; --color-text-secondary: #3d3724; --color-accent: #1e1c17; --color-text-accent: #1e1c17; --color-on-accent: #faf6ec; color: #1e1c17; }
+.hero-name { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.01em; }
 
 @media (max-width: 640px) {
   .nav-links { display: none; }
@@ -48,3 +52,4 @@ a.card-link:hover .more { text-decoration: underline; text-decoration-color: var
 .meta { padding-block: 20px; border-block: 1px solid var(--line); }
 .flow-panel { background: var(--butter); border-radius: 20px; }
 .flow-step { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; height: 100%; }
+:root[data-mode="dark"] .hl { background: linear-gradient(transparent 80%, var(--yellow) 80%, var(--yellow) 92%, transparent 92%); }

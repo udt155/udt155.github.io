@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -18,7 +18,8 @@ import {
   publications,
   skills,
 } from "./content";
-import { palette } from "./theme";
+import { palettes } from "./theme";
+import { ModeContext } from "./main";
 import { details } from "./details";
 import type { Job, Project } from "./content";
 
@@ -30,6 +31,7 @@ const nav = [
 ];
 
 function Nav() {
+  const { mode, toggle } = useContext(ModeContext);
   return (
     <HStack
       as="header"
@@ -41,14 +43,22 @@ function Nav() {
       gap={4}
     >
       <Link href="#top" color="primary" weight="bold" className="brand">
-        Urvish Trivedi
+        Urvish Trivedi, PhD
       </Link>
-      <HStack as="nav" gap={5} vAlign="center" className="nav-links">
-        {nav.map(([label, href]) => (
-          <Link key={href} href={href} color="secondary" weight="medium">
-            {label}
-          </Link>
-        ))}
+      <HStack gap={5} vAlign="center">
+        <HStack as="nav" gap={5} vAlign="center" className="nav-links">
+          {nav.map(([label, href]) => (
+            <Link key={href} href={href} color="secondary" weight="medium">
+              {label}
+            </Link>
+          ))}
+        </HStack>
+        <Button
+          size="sm"
+          label={mode === "light" ? "☾ Dark" : "☀ Light"}
+          tooltip={mode === "light" ? "Switch to dark mode" : "Switch to light mode"}
+          onClick={toggle}
+        />
       </HStack>
     </HStack>
   );
@@ -56,6 +66,9 @@ function Nav() {
 
 /** The Hairline humanoid, served as its own page and framed here on the butter panel. */
 function ArmFigure() {
+  const { mode } = useContext(ModeContext);
+  const palette = palettes[mode];
+  const lines = mode === "light" ? ["#8d826a", "#bfb294", "#e2d5ad"] : ["#8f8670", "#5d5644", "#3d3727"];
   const ref = useRef<HTMLIFrameElement>(null);
   const onLoad = useCallback(() => {
     const doc = ref.current?.contentDocument;
@@ -64,7 +77,7 @@ function ArmFigure() {
     if (label) label.textContent = "arm length";
     const style = doc.createElement("style");
     style.textContent = `:root{--ground:${palette.butter} !important;--ink:${palette.ink} !important;--muted:${palette.ink2} !important;--line:transparent !important;
-        --hairline-plate:${palette.butter};--hairline-hi:${palette.ink};--hairline-edge:#8d826a;--hairline-mid:#bfb294;--hairline-lo:#e2d5ad}
+        --hairline-plate:${palette.butter};--hairline-hi:${palette.ink};--hairline-edge:${lines[0]};--hairline-mid:${lines[1]};--hairline-lo:${lines[2]}}
       body{background:transparent;padding:0;min-height:0;display:block;font-family:Figtree,system-ui,sans-serif}
       main{max-width:none}
       .plate{border:0}
@@ -78,13 +91,14 @@ function ArmFigure() {
     };
     fit();
     new ResizeObserver(fit).observe(main);
-  }, []);
+  }, [palette, lines]);
   return (
     <VStack className="figure-panel" gap={2} padding={4}>
       <iframe
+        key={mode}
         ref={ref}
         onLoad={onLoad}
-        src={`${import.meta.env.BASE_URL}figure/humanoid.html?theme=light&play=1`}
+        src={`${import.meta.env.BASE_URL}figure/humanoid.html?theme=${mode}&play=1`}
         title="Interactive humanoid robot: point at a block to pick it up, then rest the pointer where it should go"
         className="arm-frame"
       />
@@ -100,12 +114,14 @@ function Hero() {
   return (
     <Grid columns={{ minWidth: 340, max: 2 }} gap={10} align="center">
       <VStack gap={5}>
-        <HStack gap={2} vAlign="center">
-          <Badge label="PhD, Robotics" variant="yellow" />
-          <Text type="supporting" color="secondary">
-            {profile.location}
+        <VStack gap={1}>
+          <Text size="xl" weight="bold" className="hero-name">
+            Urvish Trivedi, PhD
           </Text>
-        </HStack>
+          <Text color="secondary" weight="medium">
+            {profile.title}
+          </Text>
+        </VStack>
         <Heading level={1} type="display-1" textWrap="balance">
           Robots and data systems for the{" "}
           <mark className="hl">physical world</mark>.

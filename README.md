@@ -1,6 +1,6 @@
 # Urvish Trivedi · personal site
 
-Static site for GitHub Pages: React + Vite, styled with the [Astryx](https://github.com/meta/astryx) design system (a custom ivory and yellow theme in `src/theme.ts`). The interactive pick-and-place humanoid in the hero is a [Hairline](https://github.com/avegancafe/claude-plugin-hairline) figure.
+Static site for GitHub Pages: React + Vite, styled with the [Astryx](https://github.com/meta/astryx) design system (a custom ivory and yellow theme with light and dark modes, in `src/theme.ts`). The interactive pick-and-place humanoid in the hero is a [Hairline](https://github.com/avegancafe/claude-plugin-hairline) figure.
 
 ## Edit the content
 
@@ -25,8 +25,13 @@ npm run build    # writes dist/
 
 ## Custom domain (later)
 
-1. Add a file `public/CNAME` containing just the domain, e.g. `www.example.com`.
-2. At your registrar, add DNS records: a `CNAME` for `www` pointing to `udt155.github.io`, and for the bare domain four `A` records to 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153.
-3. In **Settings → Pages**, enter the domain and tick **Enforce HTTPS** once the certificate is issued.
+1. Buy the domain from any registrar (Cloudflare, Porkbun, Namecheap, Google/Squarespace, GoDaddy).
+2. At the registrar's DNS settings, add:
+   - four `A` records for the bare domain (`@`): 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153
+   - optionally four `AAAA` records for `@`: 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153
+   - one `CNAME` record for `www` pointing to `udt155.github.io`
+3. On GitHub, in the repo's **Settings → Pages → Custom domain**, enter the domain and save. (With the Actions deploy used here, no CNAME file is needed.)
+4. Recommended: verify the domain under your GitHub profile **Settings → Pages**, so nobody else can claim it.
+5. Once DNS has spread (minutes to a few hours), tick **Enforce HTTPS**.
 
-Paths are relative (`base: './'` in `vite.config.ts`), so nothing else changes.
+Paths are relative (`base: './'` in `vite.config.ts`), so nothing in the code changes.
