@@ -349,3 +349,40 @@ export const highlights = [
   {value: 'Robots × AI', label: 'manipulation, learning and perception'},
   {value: '2', label: 'best-paper and editor awards'},
 ];
+
+/** "Now": what I'm working on at the moment. Edit freely; keep it to 2-4 items. */
+export const nowUpdated = 'December 2026';
+export const now: {status: string; title: string; text: string; href?: string}[] = [
+  {
+    status: 'In progress',
+    title: 'Reinforcement learning coursework',
+    text: 'Working through RL from the ground up: bandits, Markov decision processes, Q-learning and policy gradients, with an eye on how robots learn new skills.',
+  },
+  {
+    status: 'Up next',
+    title: 'Learning by Reward, a write-up series',
+    text: 'Turning my RL notes into public write-ups on how robots, and brains, learn from trial, error and reward.',
+    href: '#writing',
+  },
+  {
+    status: 'Ongoing',
+    title: 'AI for field inspection at SJUR',
+    text: 'Multi-modal datasets, 3D mapping and self-hosted LLM tools that help inspectors make faster, better calls.',
+  },
+];
+
+/** Write-up series. Posts themselves live in src/posts/*.md (see src/posts/README.md). */
+export const series = {
+  slug: 'learning-by-reward',
+  title: 'Learning by Reward',
+  tagline: 'Reinforcement learning, the way brains learn.',
+  text: 'A series I am writing in public while I work through my reinforcement learning coursework: the ideas, the math and the code, and how each one connects to the way people learn and to robots that learn by doing.',
+  planned: [
+    'Why reward? The brain’s teaching signal',
+    'Explore or exploit: multi-armed bandits',
+    'Markov decision processes: a language for choices',
+    'Temporal-difference learning and Q-learning',
+    'Policy gradients: learning to act directly',
+    'From simulation to a real robot',
+  ],
+};

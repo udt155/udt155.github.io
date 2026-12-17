@@ -13,6 +13,9 @@ import {
   experience,
   focus,
   highlights,
+  now,
+  nowUpdated,
+  series,
   profile,
   projects,
   publications,
@@ -22,9 +25,12 @@ import { palettes } from "./theme";
 import { ModeContext } from "./main";
 import { details } from "./details";
 import type { Job, Project } from "./content";
+import { posts, formatDate } from "./posts";
+import type { Post } from "./posts";
 
 const nav = [
   ["Work", "#projects"],
+  ["Writing", "#writing"],
   ["Publications", "#publications"],
   ["Experience", "#experience"],
   ["Contact", "#contact"],
@@ -213,6 +219,148 @@ function SectionHead({
           {intro}
         </Text>
       )}
+    </VStack>
+  );
+}
+
+function Now() {
+  return (
+    <VStack gap={5}>
+      <HStack gap={3} vAlign="center" wrap="wrap">
+        <Heading level={2} id="now" type="display-3">
+          Now
+        </Heading>
+        <Text type="supporting" color="secondary" className="mono">
+          updated {nowUpdated}
+        </Text>
+      </HStack>
+      <Grid columns={{ minWidth: 280, max: 3 }} gap={4}>
+        {now.map((n) => {
+          const body = (
+            <VStack gap={2} padding={5} className="card now-card" height="100%">
+              <HStack gap={2} vAlign="center">
+                <span className={n.status === "In progress" ? "pulse" : "dot"} />
+                <Text type="supporting" weight="semibold" className="mono">
+                  {n.status}
+                </Text>
+              </HStack>
+              <Heading level={3}>{n.title}</Heading>
+              <Text color="secondary" as="p" display="block" textWrap="pretty">
+                {n.text}
+              </Text>
+            </VStack>
+          );
+          return n.href ? (
+            <a key={n.title} href={n.href} className="card-link">
+              {body}
+            </a>
+          ) : (
+            <div key={n.title}>{body}</div>
+          );
+        })}
+      </Grid>
+    </VStack>
+  );
+}
+
+function PostCard({ p }: { p: Post }) {
+  return (
+    <a href={`#writing-${p.slug}`} className="card-link">
+      <VStack gap={3} padding={6} className="card" height="100%">
+        <Text type="supporting" color="secondary" weight="medium">
+          {formatDate(p.date)} · {p.minutes} min read
+        </Text>
+        <Heading level={3}>{p.title}</Heading>
+        <Text color="secondary" as="p" display="block" textWrap="pretty">
+          {p.summary}
+        </Text>
+        <Text weight="semibold" className="more">
+          Read →
+        </Text>
+      </VStack>
+    </a>
+  );
+}
+
+function Writing() {
+  const inSeries = posts.filter((p) => p.series === series.slug);
+  return (
+    <VStack gap={6}>
+      <SectionHead
+        id="writing"
+        title="Write-ups"
+        intro="Longer pieces on what I am learning and building in AI and robotics, written in public."
+      />
+      <div className="series">
+        <Grid columns={{ minWidth: 300, max: 2 }} gap={6}>
+          <VStack gap={3}>
+            <HStack gap={2} vAlign="center">
+              <Badge label="Series" />
+              {inSeries.length === 0 && <Badge label="Coming soon" variant="warning" />}
+            </HStack>
+            <Heading level={3} type="display-3">
+              {series.title}
+            </Heading>
+            <Text type="large" weight="semibold" as="p" display="block">
+              {series.tagline}
+            </Text>
+            <Text color="secondary" as="p" display="block" textWrap="pretty">
+              {series.text}
+            </Text>
+          </VStack>
+          <VStack gap={2}>
+            <Text type="supporting" color="secondary" weight="semibold" className="mono">
+              {inSeries.length ? "IN THIS SERIES" : "PLANNED PARTS"}
+            </Text>
+            <ol className="series-list">
+              {inSeries.length
+                ? inSeries
+                    .slice()
+                    .reverse()
+                    .map((p) => (
+                      <li key={p.slug}>
+                        <a href={`#writing-${p.slug}`}>{p.title}</a>
+                      </li>
+                    ))
+                : series.planned.map((t) => <li key={t}>{t}</li>)}
+            </ol>
+          </VStack>
+        </Grid>
+      </div>
+      {posts.length > 0 && (
+        <Grid columns={{ minWidth: 320, max: 3 }} gap={5}>
+          {posts.map((p) => (
+            <PostCard key={p.slug} p={p} />
+          ))}
+        </Grid>
+      )}
+    </VStack>
+  );
+}
+
+function PostPage({ p }: { p: Post }) {
+  return (
+    <VStack gap={6} maxWidth={760} className="detail">
+      <Link href="#writing" color="secondary" weight="medium">
+        ← All write-ups
+      </Link>
+      <VStack gap={3}>
+        <Text type="supporting" color="secondary" weight="medium">
+          {formatDate(p.date)} · {p.minutes} min read
+          {p.series === series.slug ? ` · ${series.title}` : ""}
+        </Text>
+        <Heading level={1} type="display-2" textWrap="balance">
+          {p.title}
+        </Heading>
+        {p.tags.length > 0 && (
+          <HStack gap={2} wrap="wrap">
+            {p.tags.map((t) => (
+              <Badge key={t} label={t} />
+            ))}
+          </HStack>
+        )}
+      </VStack>
+      <div className="prose" dangerouslySetInnerHTML={{ __html: p.html }} />
     </VStack>
   );
 }
@@ -645,11 +793,12 @@ function useHash() {
 export default function App() {
   const hash = useHash();
   const project = projects.find((p) => hash === `#work-${p.slug}`);
+  const post = posts.find((p) => hash === `#writing-${p.slug}`);
   useEffect(() => {
-    if (project) scrollTo({ top: 0 });
+    if (project || post) scrollTo({ top: 0 });
     else if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash, project]);
-  if (project)
+  }, [hash, project, post]);
+  if (project || post)
     return (
       <VStack id="top">
         <Nav />
@@ -661,7 +810,7 @@ export default function App() {
           maxWidth={1200}
           className="page"
         >
-          <ProjectPage p={project} />
+          {project ? <ProjectPage p={project} /> : <PostPage p={post!} />}
         </VStack>
       </VStack>
     );
@@ -678,7 +827,9 @@ export default function App() {
       >
         <Hero />
         <Highlights />
+        <Now />
         <Projects />
+        <Writing />
         <Publications />
         <Experience />
         <Contact />

@@ -72,3 +72,28 @@ a.card-link:hover .more { text-decoration: underline; text-decoration-color: var
 .flow-panel { background: var(--butter); border-radius: 20px; }
 .flow-step { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; height: 100%; }
 :root[data-mode="dark"] .hl { background: linear-gradient(transparent 80%, var(--yellow) 80%, var(--yellow) 92%, transparent 92%); }
+
+/* Now + Write-ups */
+.mono { font-family: 'IBM Plex Mono', monospace; letter-spacing: .02em; }
+.now-card { border-top: 3px solid var(--yellow); }
+.dot, .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--edge); display: inline-block; }
+.pulse { background: #3fae5a; box-shadow: 0 0 0 0 rgba(63,174,90,.5); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(63,174,90,0); } 100% { box-shadow: 0 0 0 0 rgba(63,174,90,0); } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+.series { background: var(--butter); border-radius: 20px; padding: 32px; }
+.series-list { margin: 0; padding-inline-start: 1.4em; display: grid; gap: 10px; list-style: decimal; color: var(--ink); }
+.series-list li { display: list-item; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.series-list li::marker { font-family: 'IBM Plex Mono', monospace; color: var(--ink2); }
+.series-list a { color: inherit; }
+.prose { color: var(--ink); font-size: 1.075rem; line-height: 1.75; }
+.prose > * + * { margin-top: 1em; }
+.prose h2, .prose h3 { font-family: 'Sora', sans-serif; line-height: 1.3; margin-top: 1.6em; }
+.prose h2 { font-size: 1.5rem; } .prose h3 { font-size: 1.2rem; }
+.prose ul, .prose ol { padding-inline-start: 1.4em; } .prose ul { list-style: disc; } .prose ol { list-style: decimal; }
+.prose li { display: list-item; margin-top: .3em; }
+.prose a { color: inherit; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose code { font-family: 'IBM Plex Mono', monospace; font-size: .9em; background: var(--muted); padding: .1em .35em; border-radius: 5px; }
+.prose pre { background: var(--muted); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; }
+.prose pre code { background: none; padding: 0; }
+.prose blockquote { border-inline-start: 3px solid var(--yellow); padding-inline-start: 16px; color: var(--ink2); }
+.prose img { max-width: 100%; border-radius: 12px; }
