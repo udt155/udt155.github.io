@@ -44,10 +44,14 @@ a.card-link:hover .card { border-color: var(--edge); transform: translateY(-2px)
 .contact { background: var(--yellow); border-radius: 24px; --color-text-primary: #1e1c17; --color-text-secondary: #3d3724; --color-accent: #1e1c17; --color-text-accent: #1e1c17; --color-on-accent: #faf6ec; color: #1e1c17; }
 .hero-name { font-family: 'Sora', sans-serif; letter-spacing: -0.01em; }
 
-@media (max-width: 900px) {
-  .nav { grid-template-columns: 1fr auto; row-gap: 10px !important; }
-  .nav-links { grid-column: 1 / -1; grid-row: 2; justify-self: center; gap: 22px !important; overflow-x: auto; max-width: 100%; }
-  .nav-links a { flex: none; }
+.menu-btn { display: none; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; place-items: center; }
+.menu-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 1000px) {
+  .nav { grid-template-columns: 1fr auto; }
+  .menu-btn { display: grid; }
+  .nav-links { display: none !important; }
+  .nav-links.open { display: flex !important; flex-direction: column; align-items: flex-start; gap: 4px !important; position: absolute; top: 100%; right: 16px; min-width: 220px; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 32px -18px rgba(30, 28, 23, .45); }
+  .nav-links.open a { padding: 10px 12px; border-radius: 8px; width: 100%; }
 }
 @media (max-width: 640px) {
   .brand-sub { display: none; }

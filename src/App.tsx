@@ -32,6 +32,7 @@ const nav = [
 
 function Nav() {
   const { mode, toggle } = useContext(ModeContext);
+  const [open, setOpen] = useState(false);
   return (
     <HStack as="header" className="nav" paddingInline={6} paddingBlock={3} vAlign="center" gap={4}>
       <a href="#top" className="brand-link">
@@ -40,18 +41,33 @@ function Nav() {
             Urvish Trivedi, PhD
           </Text>
           <Text type="supporting" color="secondary" className="brand-sub">
-            Robotics Researcher &amp; System Design Engineer
+            {profile.title}
           </Text>
         </VStack>
       </a>
-      <HStack as="nav" gap={6} vAlign="center" className="nav-links">
+      <HStack as="nav" gap={6} vAlign="center" className={open ? "nav-links open" : "nav-links"}>
         {nav.map(([label, href]) => (
-          <Link key={href} href={href} color="secondary" weight="medium">
+          <Link key={href} href={href} color="secondary" weight="medium" onClick={() => setOpen(false)}>
             {label}
           </Link>
         ))}
       </HStack>
-      <HStack className="nav-end">
+      <HStack className="nav-end" gap={3} vAlign="center">
+        <button
+          type="button"
+          className="menu-btn"
+          aria-expanded={open}
+          aria-label="Menu"
+          onClick={() => setOpen(!open)}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            {open ? (
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            )}
+          </svg>
+        </button>
         <button
           type="button"
           className="mode-switch"
@@ -125,8 +141,7 @@ function Hero() {
     <Grid columns={{ minWidth: 340, max: 2 }} gap={10} align="center">
       <VStack gap={5}>
         <Heading level={1} type="display-1" textWrap="balance">
-          Robots and data systems for the{" "}
-          <mark className="hl">physical world</mark>.
+          <mark className="hl">AI</mark> that works in the physical world.
         </Heading>
         <Text
           type="large"
@@ -207,7 +222,7 @@ function Projects() {
       <SectionHead
         id="projects"
         title="Selected work"
-        intro="From human-inspired arm motion in the lab to inspection robots in the field."
+        intro="AI for robots, perception and the field: from learning humanlike motion in the lab to AI-assisted inspection on real job sites."
       />
       <HStack gap={2} wrap="wrap">
         {focus.map((f) => (
@@ -433,11 +448,11 @@ function Contact() {
   return (
     <VStack gap={4} padding={10} className="contact" hAlign="start">
       <Heading level={2} id="contact" type="display-3">
-        Let's build something that moves.
+        Let's build AI that moves.
       </Heading>
       <Text type="large" as="p" display="block" textWrap="pretty">
-        I'm open to research collaborations and roles in robotics, physical AI
-        and field inspection.
+        I'm open to research collaborations and roles in applied AI, robot
+        learning and physical AI.
       </Text>
       <HStack gap={3} wrap="wrap" vAlign="center">
         <Button

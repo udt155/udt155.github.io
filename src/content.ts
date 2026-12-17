@@ -2,10 +2,10 @@
 
 export const profile = {
   name: 'Urvish Trivedi',
-  title: 'Robotics Researcher & System Design Engineer',
-  headline: 'I build robots and data systems that work in the physical world.',
+  title: 'AI & Robotics Researcher · System Design Engineer',
+  headline: 'AI that works in the physical world.',
   summary:
-    'PhD in Mechanical Engineering (Robotics) from the University of South Florida. My research covers human-inspired manipulation, haptic teleoperation and assistive robotics. Today I lead inspection robotics at SJUR Solutions in Tampa: LiDAR 3D mapping, drone surveys after hurricanes, multi-modal datasets and self-hosted LLM tools for field inspectors.',
+    'I build AI that sees, learns and acts in the real world: robots that learn from people, perception that turns LiDAR and video into 3D understanding, and self-hosted LLM systems that put expert knowledge in the field. PhD in Robotics from the University of South Florida; now leading AI and inspection robotics at SJUR Solutions.',
   location: 'Tampa, Florida',
   email: 'udt.innovate@gmail.com',
   links: {
@@ -16,13 +16,13 @@ export const profile = {
 };
 
 export const focus = [
-  'Human-inspired manipulation',
-  'Haptic teleoperation',
-  'Assistive & rehabilitation robotics',
-  '3D mapping / SLAM',
+  'Physical AI',
   'Robot learning',
+  'Computer vision & 3D perception',
+  'LLMs & RAG',
   'Multi-modal datasets',
-  'Applied LLM / RAG',
+  'Human-inspired manipulation',
+  'Haptics & teleoperation',
 ];
 
 export type Project = {
@@ -38,7 +38,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: 'lidar-mapping',
-    title: 'LiDAR 3D mapping for building inspection',
+    title: 'AI-ready 3D mapping for building inspection',
     where: 'SJUR Solutions',
     years: '2024 – now',
     text: 'A mobile 3D capture system on iPad Pro / iPhone Pro LiDAR, built on RTAB-Map SLAM. It turns a walk through a house into a point cloud that inspectors can measure point to point and check against design requirements.',
@@ -46,7 +46,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'disaster-response',
-    title: 'Aerial and ground robots for disaster response',
+    title: 'Drones and ground robots for disaster response',
     where: 'SJUR Solutions',
     years: '2024 – now',
     text: 'Drone and ground-robot surveys of homes after Florida hurricanes, giving inspectors fast, complete data for damage assessment and recovery.',
@@ -54,7 +54,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'rag-building-codes',
-    title: 'Self-hosted RAG for building codes',
+    title: 'Self-hosted LLM assistant for building codes',
     where: 'SJUR Solutions',
     years: '2024 – now',
     text: 'A retrieval-augmented generation system over six mechanical, electrical and structural inspection manuals, with vector search and LLM inference served by vLLM in Docker, so inspectors can ask the codes questions in plain language.',
@@ -62,7 +62,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'multimodal-data',
-    title: 'Multi-modal data for AI remote inspection',
+    title: 'Training data for AI remote inspection',
     where: 'SJUR Solutions',
     years: '2024 – now',
     text: 'Acquisition and schema design for drone footage, LiDAR scans and job-site video, structured for annotation and computer-vision model training, plus a permit-document dataset for AI plan review.',
@@ -346,6 +346,6 @@ export const skills = [
 export const highlights = [
   {value: '8 yrs', label: 'robotics research at USF'},
   {value: '11', label: 'papers, chapters and datasets'},
-  {value: '13 DOF', label: 'humanlike arm motion'},
+  {value: 'AI × robots', label: 'learning, perception and LLMs'},
   {value: '2', label: 'best-paper and editor awards'},
 ];
