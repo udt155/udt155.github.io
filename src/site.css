@@ -45,8 +45,9 @@ a.card-link:hover .card { border-color: var(--edge); transform: translateY(-2px)
 .hero-name { font-family: 'Sora', sans-serif; letter-spacing: -0.01em; }
 
 @media (max-width: 900px) {
-  .nav { grid-template-columns: 1fr auto; }
-  .nav-links { display: none !important; }
+  .nav { grid-template-columns: 1fr auto; row-gap: 10px !important; }
+  .nav-links { grid-column: 1 / -1; grid-row: 2; justify-self: center; gap: 22px !important; overflow-x: auto; max-width: 100%; }
+  .nav-links a { flex: none; }
 }
 @media (max-width: 640px) {
   .brand-sub { display: none; }
