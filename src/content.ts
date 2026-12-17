@@ -3,9 +3,9 @@
 export const profile = {
   name: 'Urvish Trivedi',
   title: 'AI & Robotics Researcher · System Design Engineer',
-  headline: 'AI that works in the physical world.',
+  headline: 'Robots that learn. AI that moves.',
   summary:
-    'I build AI that sees, learns and acts in the real world: robots that learn from people, perception that turns LiDAR and video into 3D understanding, and self-hosted LLM systems that put expert knowledge in the field. PhD in Robotics from the University of South Florida; now leading AI and inspection robotics at SJUR Solutions.',
+    'I build robots and the AI that drives them: robots that learn to move from people, perception that turns LiDAR and video into 3D understanding, and self-hosted LLM systems that put expert knowledge in the field. PhD in Robotics from the University of South Florida; now leading robotics and AI for field inspection at SJUR Solutions.',
   location: 'Tampa, Florida',
   email: 'udt.innovate@gmail.com',
   links: {
@@ -16,7 +16,7 @@ export const profile = {
 };
 
 export const focus = [
-  'Physical AI',
+  'Robotics & physical AI',
   'Robot learning',
   'Computer vision & 3D perception',
   'LLMs & RAG',
@@ -346,6 +346,6 @@ export const skills = [
 export const highlights = [
   {value: '8 yrs', label: 'robotics research at USF'},
   {value: '11', label: 'papers, chapters and datasets'},
-  {value: 'AI × robots', label: 'learning, perception and LLMs'},
+  {value: 'Robots × AI', label: 'manipulation, learning and perception'},
   {value: '2', label: 'best-paper and editor awards'},
 ];

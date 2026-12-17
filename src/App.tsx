@@ -141,7 +141,8 @@ function Hero() {
     <Grid columns={{ minWidth: 340, max: 2 }} gap={10} align="center">
       <VStack gap={5}>
         <Heading level={1} type="display-1" textWrap="balance">
-          <mark className="hl">AI</mark> that works in the physical world.
+          <mark className="hl">Robots</mark> that learn.<br />
+          <mark className="hl">AI</mark> that moves.
         </Heading>
         <Text
           type="large"
@@ -222,7 +223,7 @@ function Projects() {
       <SectionHead
         id="projects"
         title="Selected work"
-        intro="AI for robots, perception and the field: from learning humanlike motion in the lab to AI-assisted inspection on real job sites."
+        intro="Robotics and AI, from learning humanlike motion in the lab to AI-assisted inspection on real job sites."
       />
       <HStack gap={2} wrap="wrap">
         {focus.map((f) => (
@@ -448,11 +449,11 @@ function Contact() {
   return (
     <VStack gap={4} padding={10} className="contact" hAlign="start">
       <Heading level={2} id="contact" type="display-3">
-        Let's build AI that moves.
+        Let's build robots that think.
       </Heading>
       <Text type="large" as="p" display="block" textWrap="pretty">
-        I'm open to research collaborations and roles in applied AI, robot
-        learning and physical AI.
+        I'm open to research collaborations and roles in robotics, robot
+        learning and applied AI.
       </Text>
       <HStack gap={3} wrap="wrap" vAlign="center">
         <Button
