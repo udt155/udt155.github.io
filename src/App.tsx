@@ -34,7 +34,7 @@ function Nav() {
   );
 }
 
-/** The Hairline robot arm, served as its own page and framed here on the butter panel. */
+/** The Hairline humanoid, served as its own page and framed here on the butter panel. */
 function ArmFigure() {
   const ref = useRef<HTMLIFrameElement>(null);
   const onLoad = useCallback(() => {
@@ -63,12 +63,12 @@ function ArmFigure() {
       <iframe
         ref={ref}
         onLoad={onLoad}
-        src={`${import.meta.env.BASE_URL}figure/arm.html?theme=light&play=1`}
-        title="Interactive robot arm: point at the table and the arm reaches for it"
+        src={`${import.meta.env.BASE_URL}figure/humanoid.html?theme=light&play=1`}
+        title="Interactive humanoid robot: point at a block to pick it up, then rest the pointer where it should go"
         className="arm-frame"
       />
       <Text type="supporting" color="secondary" justify="center">
-        Point at the table. The arm solves its joints to reach you, and picks up any block it can get to.
+        Point at a block and the robot picks it up. Move, then hold still, and it sets the block down there, even on top of another block.
       </Text>
     </VStack>
   );

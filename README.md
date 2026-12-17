@@ -1,6 +1,6 @@
 # Urvish Trivedi · personal site
 
-Static site for GitHub Pages: React + Vite, styled with the [Astryx](https://github.com/meta/astryx) design system (neutral theme, dark mode). The interactive robot arm in the hero is a [Hairline](https://github.com/avegancafe/claude-plugin-hairline) figure.
+Static site for GitHub Pages: React + Vite, styled with the [Astryx](https://github.com/meta/astryx) design system (a custom ivory and yellow theme in `src/theme.ts`). The interactive pick-and-place humanoid in the hero is a [Hairline](https://github.com/avegancafe/claude-plugin-hairline) figure.
 
 ## Edit the content
 
@@ -14,10 +14,10 @@ npm run dev      # http://localhost:5173
 npm run build    # writes dist/
 ```
 
-## Robot arm figure
+## Humanoid figure
 
-- Source: `figure-src/arm.js` (Hairline figure format).
-- Built page: `public/figure/arm.html`. Rebuild it with the Hairline plugin's `build.mjs figure-src/arm.js` and copy `hairline-arm.html` over it.
+- Source: `figure-src/humanoid.js` (Hairline figure format). `figure-src/arm.js` is the earlier single-arm version.
+- Built page: `public/figure/humanoid.html`. Rebuild it with the Hairline plugin's `build.mjs figure-src/humanoid.js` and copy `hairline-humanoid.html` over it.
 
 ## Deploying
 

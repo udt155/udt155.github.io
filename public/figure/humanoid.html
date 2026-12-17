@@ -877,178 +877,165 @@ var HL = (() => {
 </script>
 <script type="module" id="hl-figure">
 /**
- * Arm: a three-joint robot arm on a work table with three blocks. The pointer
- * is projected onto the table; the gripper follows it on a spring, the arm
- * solving its two links by inverse kinematics, clamped to its reach. Over a
- * block the gripper drops and closes, and the block takes the bright stroke.
- * At rest the arm hovers over the first block. The slider is the link length.
+ * Humanoid: an upper-body robot behind a work table, two three-joint arms,
+ * four blocks. Point at a block and the arm on that side reaches, grips and
+ * lifts it; the block rides the hand wherever the pointer goes; hold still and
+ * the hand sets it down there, on the table or on another block. Both arms
+ * solve their joints by inverse kinematics, clamped to their reach. The slider
+ * is the arm length.
  */
 const {
   Cam, clamp, facing, fit, hull, open, poly, prism, proj, rings, rrect, unproj,
   spring, stepS, tween, tset, tval, tdone, mk, place, pointer, put, register, disposer, solid,
 } = HL;
 
-const T = 140, BX = 30, BY = 30, H0 = 22, RB = 10, FL = 9;
-const BLOCKS = [[98, 54, 16], [58, 102, 10], [108, 106, 22]];
-
-/** depth toward the viewer at the 2:1 view: larger is nearer */
+const T = 96, TX = -15, TY = -15, SH = 66, SW = 15, FL = 8, BS = 15, BH = 13, DWELL = 650;
+const D = [Math.SQRT1_2, Math.SQRT1_2], LAT = [Math.SQRT1_2, -Math.SQRT1_2];
 const depth = (p) => 0.612 * (p[0] + p[1]) + 0.5 * p[2];
 
-/** A capsule between world points a and b, radius r: a silhouette and one crease along its top. */
+/** A capsule between world points a and b, radius r: its silhouette, and one crease along its top. */
 function capsule(P, a, b, r) {
   const pts = [];
   for (const e of [a, b]) for (const [dz, s] of [[-r, 0], [-0.7 * r, 0.71], [0, 1], [0.7 * r, 0.71], [r, 0]]) {
     if (!s) { pts.push(P(e[0], e[1], e[2] + dz)); continue; }
     for (let k = 0; k < 16; k++) { const q = (k / 16) * 2 * Math.PI; pts.push(P(e[0] + s * r * Math.cos(q), e[1] + s * r * Math.sin(q), e[2] + dz)); }
   }
-  const up = r * 0.55;
-  return { sil: poly(hull(pts)), crease: open([P(a[0], a[1], a[2] + up), P(b[0], b[1], b[2] + up)]) };
+  return { sil: poly(hull(pts)), crease: open([P(a[0], a[1], a[2] + r * 0.55), P(b[0], b[1], b[2] + r * 0.55)]) };
 }
+/** A rounded rectangle turned to face the table: u runs along LAT, v along D. */
+const turned = (ring, cx, cy) => ring.map((s) => ({ ...s, u: cx + s.u * LAT[0] + s.v * D[0], v: cy + s.u * LAT[1] + s.v * D[1], nu: s.nu * LAT[0] + s.nv * D[0], nv: s.nu * LAT[1] + s.nv * D[1] }));
 
 function mount({ stage, svg, read }, value) {
   const bag = disposer();
-  const C = Cam(45, 0.5, 1.68);
-  fit(C, [[-6, -6, -6], [T + 6, T + 6, -6], [T + 6, -6, -6], [-6, T + 6, -6], [BX, BY, 92]], 200, 166);
+  const C = Cam(45, 0.5, 1.55);
+  fit(C, [[-6, -6, -6], [T + 6, T + 6, -6], [T + 6, -6, -6], [-6, T + 6, -6], [TX, TY, SH + 34]], 200, 160);
   const P = proj(C), front = facing(C);
-  let L = value, over = null, overBlock = null, pick = 0;
+  let L = value, over = null, overBlock = null, still = 0, hold = null, phase = "idle", placed = null, moved = false, aimAt = null, clock = 0, ptr = [0, 0], from = [0, 0];
 
   const g = mk("g", {}, svg);
+  // the body stands behind the table's far corner; the plate, painted after it, hides its lower half
+  const torso = solid(g), neck = solid(g), head = solid(g);
+  put(torso, prism(P, front, turned(rrect(-SW - 3, -9, SW + 3, 9, 8, 6), TX, TY), turned(rrect(-SW - 1.6, -7.6, SW + 1.6, 7.6, 6.6, 6), TX, TY), -40, SH + 4));
+  put(neck, capsule(P, [TX, TY, SH + 4], [TX, TY, SH + 12], 4));
+  put(head, capsule(P, [TX, TY, SH + 22], [TX, TY, SH + 25], 10));
+  const visor = mk("path", { class: "nf", d: open([-5, -2, 1, 4, 7].map((k) => P(TX + D[0] * 9.4 + LAT[0] * k, TY + D[1] * 9.4 + LAT[1] * k, SH + 24))) }, g);
+  for (const [z, w] of [[SH - 16, SW - 2], [14, SW - 4]]) mk("path", { class: "nf lo", d: open([-1, -0.5, 0, 0.5, 1].map((k) => P(TX + D[0] * 9 + LAT[0] * w * k, TY + D[1] * 9 + LAT[1] * w * k, z - 3 * (1 - k * k)))) }, g);
   const [tr, ti] = rings(-6, -6, T + 6, T + 6, 10, 2.2);
   put(solid(g), prism(P, front, tr, ti, -6, 0));
-  // a dashed reach circle on the table, under everything that stands on it
-  const reachEl = mk("path", { class: "dash nf" }, g);
+  const live = mk("g", {}, g);
 
-  const blocks = BLOCKS.map(([x, y, h], i) => {
-    const [ring, inner] = rings(x - 9, y - 9, x + 9, y + 9, 3, 1.1);
-    const el = solid(g);
-    put(el, prism(P, front, ring, inner, 0, h));
-    return { i, x, y, h, el, d: depth([x, y, h / 2]) };
+  const blocks = [[50, 16], [72, 46], [20, 52], [44, 70]].map(([x, y], i) => ({ i, x, y, z: 0, el: solid(live), d: 0 }));
+  const arms = [-1, 1].map((side) => {
+    const sh = [TX + LAT[0] * SW * side, TY + LAT[1] * SW * side, SH];
+    const rest = [TX + D[0] * 44 + LAT[0] * 24 * side, TY + D[1] * 44 + LAT[1] * 24 * side, 36];
+    const parts = ["ball", "up", "fore", "wrist", "f1", "f2"].map((n) => ({ n, el: solid(live), d: 0 }));
+    const dots = [0, 1, 2].map(() => mk("circle", { r: 1.4, class: "dot m" }, live));
+    return { side, sh, rest, parts, dots, x: spring(rest[0]), y: spring(rest[1]), z: spring(rest[2]), grip: tween(1) };
   });
 
-  // the arm: pedestal, turret, shoulder axle, two links, wrist, two fingers, joint dots
-  const arm = mk("g", {}, g);
-  const ped = solid(arm), tur = solid(arm);
-  const [pr, pi] = [rrect(BX - RB, BY - RB, BX + RB, BY + RB, RB, 8), rrect(BX - RB + 1.6, BY - RB + 1.6, BX + RB - 1.6, BY + RB - 1.6, RB - 1.6, 8)];
-  put(ped, prism(P, front, pr, pi, 0, 6));
-  const [qr, qi] = [rrect(BX - 7, BY - 7, BX + 7, BY + 7, 7, 8), rrect(BX - 5.8, BY - 5.8, BX + 5.8, BY + 5.8, 5.8, 8)];
-  put(tur, prism(P, front, qr, qi, 6, H0 - 4));
-  const parts = ["axle", "l1", "l2", "wrist", "f1", "f2"].map((n) => ({ n, el: solid(arm), d: 0 }));
-  const by = Object.fromEntries(parts.map((p) => [p.n, p]));
-  const dots = [0, 1, 2].map(() => mk("circle", { r: 1.5, class: "dot m" }, arm));
+  /** clamps a wrist target into an arm's reach */
+  function reach(a, x, y, z) {
+    const dx = x - a.sh[0], dy = y - a.sh[1], r = Math.hypot(dx, dy) || 1, dz = z - a.sh[2];
+    const rmax = Math.sqrt(Math.max(1, (1.9 * L) ** 2 - dz * dz)), f = Math.min(1, rmax / r);
+    return [a.sh[0] + dx * f, a.sh[1] + dy * f, z];
+  }
+  const aim = (a, p) => { const q = reach(a, p[0], p[1], p[2]); a.x.t = q[0]; a.y.t = q[1]; a.z.t = q[2]; };
+  const arrived = (a) => Math.hypot(a.x.x - a.x.t, a.y.x - a.y.t, a.z.x - a.z.t) < 1.2;
+  const sideOf = (x, y) => ((x - TX) * LAT[0] + (y - TY) * LAT[1] >= 0 ? 1 : 0);
+  /** the highest block a block set down at x, y would land on, or null for the table */
+  const topAt = (x, y, skip) => blocks.reduce((m, b) => (b !== skip && Math.abs(b.x - x) < BS && Math.abs(b.y - y) < BS && (!m || b.z > m.z) ? b : m), null);
 
-  const sx = spring(BLOCKS[0][0]), sy = spring(BLOCKS[0][1]), sz = spring(BLOCKS[0][2] + FL + 5);
-  const grip = tween(1);
-  let drawn = "", order = "";
-
-  function solve(now) {
-    let dx = sx.x - BX, dy = sy.x - BY, r = Math.hypot(dx, dy) || 1;
-    const zw = sz.x, rel = zw - H0, rmax = Math.sqrt(Math.max(1, (1.94 * L) ** 2 - rel * rel));
-    const rr = clamp(r, 18, rmax), ux = dx / r, uy = dy / r;
-    const D = Math.hypot(rr, rel), a = Math.atan2(rel, rr), b = Math.acos(clamp(D / (2 * L), -1, 1));
-    const sh = [BX, BY, H0], el = [BX + ux * L * Math.cos(a + b), BY + uy * L * Math.cos(a + b), H0 + L * Math.sin(a + b)];
-    const wr = [BX + ux * rr, BY + uy * rr, zw];
-    const o = (tval(grip, now) * 2.6) + 1.4, px = -uy, py = ux;
-    return { sh, el, wr, ux, uy, px, py, o };
+  function drawArm(a, now) {
+    const w = [a.x.x, a.y.x, a.z.x], dx = w[0] - a.sh[0], dy = w[1] - a.sh[1], r = Math.hypot(dx, dy) || 1, dz = w[2] - a.sh[2];
+    const Dd = clamp(Math.hypot(r, dz), 8, 1.98 * L), al = Math.atan2(dz, r), be = Math.acos(clamp(Dd / (2 * L), -1, 1));
+    const out = 5 * a.side, el = [a.sh[0] + (dx / r) * L * Math.cos(al - be) + LAT[0] * out, a.sh[1] + (dy / r) * L * Math.cos(al - be) + LAT[1] * out, a.sh[2] + L * Math.sin(al - be)];
+    const px = -dy / r, py = dx / r, o = tval(a.grip, now) * 3.2 + BS / 2 - 1.2 * (1 - tval(a.grip, now));
+    const set = (n, p, q, rad) => { const part = a.parts.find((s) => s.n === n); put(part.el, capsule(P, p, q, rad)); part.d = depth([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2]); };
+    set("ball", a.sh, a.sh, 5.4);
+    set("up", a.sh, el, 4.4);
+    set("fore", el, w, 3.6);
+    set("wrist", [w[0] - px * (o + 1.5), w[1] - py * (o + 1.5), w[2]], [w[0] + px * (o + 1.5), w[1] + py * (o + 1.5), w[2]], 2.2);
+    for (const [n, s] of [["f1", -1], ["f2", 1]]) set(n, [w[0] + px * o * s, w[1] + py * o * s, w[2] - 1], [w[0] + px * o * s, w[1] + py * o * s, w[2] - FL], 1.1);
+    [a.sh, el, w].forEach((p, i) => place(a.dots[i], P(p[0], p[1], p[2])));
+    return w;
   }
 
   function draw(now) {
-    const k = solve(now);
-    const key = [k.wr, k.el, k.o].flat().map((v) => v.toFixed(2)).join();
-    if (key === drawn) return;
-    drawn = key;
-    const { sh, el, wr, px, py, o } = k;
-    const set = (n, a, b, r) => { const p = by[n]; put(p.el, capsule(P, a, b, r)); p.d = depth([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); };
-    set("axle", [sh[0] - px * 7, sh[1] - py * 7, sh[2]], [sh[0] + px * 7, sh[1] + py * 7, sh[2]], 4.2);
-    set("l1", sh, el, 3.6);
-    set("l2", el, wr, 3);
-    set("wrist", [wr[0] - px * 4.5, wr[1] - py * 4.5, wr[2]], [wr[0] + px * 4.5, wr[1] + py * 4.5, wr[2]], 2.4);
-    for (const [n, s] of [["f1", -1], ["f2", 1]]) {
-      const fx = wr[0] + px * o * s, fy = wr[1] + py * o * s;
-      set(n, [fx, fy, wr[2] - 1], [fx, fy, wr[2] - FL], 1.1);
+    const hands = arms.map((a) => drawArm(a, now));
+    if (hold) { const w = hands[hold.arm]; hold.b.x = w[0]; hold.b.y = w[1]; hold.b.z = w[2] - FL + 2 - BH; }
+    for (const b of blocks) {
+      const [ring, inner] = rings(b.x - BS / 2, b.y - BS / 2, b.x + BS / 2, b.y + BS / 2, 3, 1.1);
+      put(b.el, prism(P, front, ring, inner, b.z, b.z + BH));
+      b.d = depth([b.x, b.y, b.z + BH / 2]) - 1.5;
     }
-    by.axle.d = Math.min(by.axle.d, by.l1.d - 0.01);
-    by.wrist.d = Math.min(by.wrist.d, by.f1.d + 0.5, by.f2.d + 0.5);
-    [sh, el, wr].forEach((p, i) => place(dots[i], P(p[0], p[1], p[2])));
-    // the arm's own parts, back to front, then the joint dots on top
-    const sorted = parts.slice().sort((a, b) => a.d - b.d);
-    sorted.forEach((p) => arm.append(p.el.g));
-    dots.forEach((d) => arm.append(d));
-    // the arm between the blocks it stands behind and those in front of it
-    const ad = depth(wr) - 4, behind = blocks.filter((b) => b.d < ad);
-    const ord = behind.map((b) => b.i).join();
-    if (ord !== order) {
-      order = ord;
-      const last = behind.length ? behind.reduce((a, b) => (b.d > a.d ? b : a)) : null;
-      if (last) last.el.g.after(arm); else reachEl.after(arm);
-    }
+    const items = blocks.map((b) => ({ d: b.d, nodes: [b.el.g] }));
+    for (const a of arms) for (const p of a.parts) items.push({ d: p.d, nodes: [p.el.g] });
+    items.sort((p, q) => p.d - q.d).forEach((it) => live.append(...it.nodes));
+    arms.forEach((a) => live.append(...a.dots));
+    const lit = hold ? hold.b : overBlock || (over ? null : blocks[0]);
+    blocks.forEach((b) => b.el.sil.classList.toggle("hi", b === lit));
   }
 
-  function drawReach() {
-    const R = Math.min(1.94 * L, Math.hypot(T, T)), pts = [];
-    for (let q = 0.08; q <= Math.PI / 2 - 0.08; q += 0.05) pts.push(P(BX + R * Math.cos(q), BY + R * Math.sin(q), 0));
-    reachEl.setAttribute("d", open(pts));
-  }
-
-  function mark() {
-    const fingers = pick < 0;
-    blocks.forEach((b) => b.el.sil.classList.toggle("hi", b.i === pick));
-    by.f1.el.sil.classList.toggle("hi", fingers);
-    by.f2.el.sil.classList.toggle("hi", fingers);
+  /** the pick-and-place cycle: reach, grip, carry, wait for the pointer to rest, set down, let go */
+  function think(now) {
+    if (!hold && overBlock && phase !== "release") {
+      const a = arms[sideOf(overBlock.x, overBlock.y)], k = arms.indexOf(a);
+      aim(a, [overBlock.x, overBlock.y, overBlock.z + BH + FL - 2]);
+      tset(a.grip, 1, now, 0);
+      const q = reach(a, overBlock.x, overBlock.y, overBlock.z + BH + FL - 2), ok = Math.hypot(q[0] - overBlock.x, q[1] - overBlock.y) < 1;
+      if (!ok) read.textContent = `block ${overBlock.i + 1} · far`;
+      if (arrived(a) && ok) { hold = { arm: k, b: overBlock }; tset(a.grip, 0, now, 0); phase = "carry"; moved = false; from = ptr; read.textContent = `grip ${overBlock.i + 1}`; }
+    } else if (hold) {
+      const a = arms[hold.arm], p = aimAt || [hold.b.x, hold.b.y];
+      let q = reach(a, p[0], p[1], 0), base = 0;
+      const under = topAt(q[0], q[1], hold.b);
+      if (under) { q = [under.x, under.y]; base = under.z + BH; } // set it squarely on the block below
+      if (Math.hypot(reach(a, q[0], q[1], base + BH + FL - 2)[0] - q[0], reach(a, q[0], q[1], base + BH + FL - 2)[1] - q[1]) > 1) q = reach(a, p[0], p[1], 0), base = 0;
+      if (phase === "carry") { aim(a, [q[0], q[1], base + BH + FL + 16]); if (moved && now - still > DWELL && arrived(a)) phase = "lower"; }
+      if (phase === "lower") { aim(a, [q[0], q[1], base + BH + FL - 2]); if (arrived(a)) { hold.b.z = base; placed = hold.b; hold = null; tset(a.grip, 1, now, 0); phase = "release"; still = now; read.textContent = "placed"; } }
+    } else if (phase === "release" && now - still > 300) phase = "idle";
+    const busy = hold ? hold.arm : overBlock && phase === "idle" ? sideOf(overBlock.x, overBlock.y) : -1;
+    arms.forEach((a, k) => { if (k !== busy && !(phase === "release" && !arrived(a))) aim(a, a.rest); });
   }
 
   const B = register(stage, (dt, now) => {
-    let m = stepS(sx, dt) | stepS(sy, dt) | stepS(sz, dt);
-    if (!tdone(grip, now)) m = true;
+    clock = now;
+    think(now);
+    let m = false;
+    for (const a of arms) { if (stepS(a.x, dt) | stepS(a.y, dt) | stepS(a.z, dt)) m = true; if (!tdone(a.grip, now)) m = true; }
     draw(now);
-    return !!m;
+    return m || !!hold || !!overBlock || phase !== "idle";
   });
   bag.add(B.unregister);
-
-  function retarget() {
-    const now = performance.now();
-    if (!over) { pick = 0; sx.t = BLOCKS[0][0]; sy.t = BLOCKS[0][1]; sz.t = BLOCKS[0][2] + FL + 5; tset(grip, 1, now, 0); read.textContent = "rest"; }
-    else {
-      const x = clamp(over[0], 0, T), y = clamp(over[1], 0, T);
-      const hit = overBlock;
-      const reach = hit ? Math.hypot(hit.x - BX, hit.y - BY) <= 1.94 * L : false;
-      pick = hit && reach ? hit.i : -1;
-      sx.t = hit ? hit.x : x; sy.t = hit ? hit.y : y;
-      const d0 = Math.hypot(x - BX, y - BY) || 1, f = Math.min(1, (1.86 * L) / d0);
-      if (!hit) { sx.t = BX + (x - BX) * f; sy.t = BY + (y - BY) * f; }
-      const near = blocks.reduce((m, b) => (Math.hypot(sx.t - b.x, sy.t - b.y) < 22 ? Math.max(m, b.h + FL + 5) : m), FL + 4);
-      sz.t = hit ? hit.h + FL + 1 : near;
-      tset(grip, pick >= 0 ? 0 : 1, now, 0);
-      read.textContent = pick >= 0 ? `grasp ${pick + 1}` : hit ? `block ${hit.i + 1} · far` : `reach ${Math.round(Math.min(1, Math.hypot(x - BX, y - BY) / (1.94 * L)) * 100)}%`;
-    }
-    mark();
-    B.wake();
-  }
 
   bag.add(pointer(stage, {
     move: (p) => {
       over = unproj(C, p[0], p[1], 0);
-      // a block is hit on its own rest top, the nearest first, so a tall one in front wins
-      const tops = blocks.filter((b) => { const q = unproj(C, p[0], p[1], b.h); return Math.abs(q[0] - b.x) < 10 && Math.abs(q[1] - b.y) < 10; });
-      overBlock = tops.length ? tops.reduce((a, b) => (b.d > a.d ? b : a)) : null;
-      retarget();
+      aimAt = unproj(C, p[0], p[1], BH);
+      still = clock; ptr = p;
+      if (Math.hypot(p[0] - from[0], p[1] - from[1]) > 8) moved = true; // a carry starts once the pointer has really moved
+      const under = (b) => { const q = unproj(C, p[0], p[1], b.z + BH); return Math.abs(q[0] - b.x) < BS / 2 + 2 && Math.abs(q[1] - b.y) < BS / 2 + 2; };
+      if (placed && !under(placed)) placed = null; // a block just set down waits for the pointer to leave it
+      const tops = blocks.filter((b) => !(hold && hold.b === b) && b !== placed && under(b));
+      overBlock = hold ? null : tops.length ? tops.reduce((a, b) => (b.d > a.d ? b : a)) : null;
+      if (!hold) read.textContent = overBlock ? `block ${overBlock.i + 1}` : "reach";
+      B.wake();
     },
-    leave: () => { over = null; overBlock = null; retarget(); },
+    leave: () => { over = null; overBlock = null; aimAt = null; still = 0; moved = true; if (!hold) read.textContent = "rest"; B.wake(); },
   }));
   bag.add(() => svg.replaceChildren());
-  drawReach(); mark(); draw(performance.now()); read.textContent = "rest";
+  read.textContent = "rest";
+  draw(0);
 
-  return {
-    set: (v) => { L = v; drawn = ""; drawReach(); retarget(); },
-    destroy: bag.dispose,
-  };
+  return { set: (v) => { L = v; B.wake(); }, destroy: bag.dispose };
 }
 
 hairline({
-  name: "arm",
-  means: "A robot arm solves its joints to put the gripper under the pointer, and grasps the block it reaches.",
+  name: "humanoid",
+  means: "A two-armed humanoid picks up the block under the pointer, carries it, and sets it down where the pointer rests.",
   rules: [1, 3, 4, 5],
-  range: [40, 50, 60],
-  tour: [[202, 219], [148, 205], [262, 180], null],
+  range: [50, 60, 70],
+  tour: [[228, 223], [279, 228], [279, 211], [228, 240], null],
   mount,
 });
 </script>
