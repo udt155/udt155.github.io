@@ -15,7 +15,7 @@ export const ivoryTheme = defineTheme({
   name: 'ivory',
   extends: neutralTheme,
   typography: {
-    heading: {family: 'Space Grotesk', fallbacks: 'system-ui, sans-serif'},
+    heading: {family: 'Sora', fallbacks: 'system-ui, sans-serif'},
     body: {family: 'Figtree', fallbacks: 'system-ui, sans-serif'},
     code: {family: 'IBM Plex Mono', fallbacks: 'ui-monospace, monospace'},
   },

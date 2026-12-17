@@ -33,32 +33,42 @@ const nav = [
 function Nav() {
   const { mode, toggle } = useContext(ModeContext);
   return (
-    <HStack
-      as="header"
-      className="nav"
-      paddingInline={6}
-      paddingBlock={3}
-      hAlign="between"
-      vAlign="center"
-      gap={4}
-    >
-      <Link href="#top" color="primary" weight="bold" className="brand">
-        Urvish Trivedi, PhD
-      </Link>
-      <HStack gap={5} vAlign="center">
-        <HStack as="nav" gap={5} vAlign="center" className="nav-links">
-          {nav.map(([label, href]) => (
-            <Link key={href} href={href} color="secondary" weight="medium">
-              {label}
-            </Link>
-          ))}
-        </HStack>
-        <Button
-          size="sm"
-          label={mode === "light" ? "☾ Dark" : "☀ Light"}
-          tooltip={mode === "light" ? "Switch to dark mode" : "Switch to light mode"}
+    <HStack as="header" className="nav" paddingInline={6} paddingBlock={3} vAlign="center" gap={4}>
+      <a href="#top" className="brand-link">
+        <VStack gap={0}>
+          <Text weight="bold" className="brand">
+            Urvish Trivedi, PhD
+          </Text>
+          <Text type="supporting" color="secondary" className="brand-sub">
+            Robotics Researcher &amp; System Design Engineer
+          </Text>
+        </VStack>
+      </a>
+      <HStack as="nav" gap={6} vAlign="center" className="nav-links">
+        {nav.map(([label, href]) => (
+          <Link key={href} href={href} color="secondary" weight="medium">
+            {label}
+          </Link>
+        ))}
+      </HStack>
+      <HStack className="nav-end">
+        <button
+          type="button"
+          className="mode-switch"
+          role="switch"
+          aria-checked={mode === "dark"}
+          aria-label="Dark mode"
+          title={mode === "light" ? "Switch to dark mode" : "Switch to light mode"}
           onClick={toggle}
-        />
+        >
+          <span className="mode-knob" aria-hidden="true">
+            {mode === "light" ? (
+              <svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="4.2" fill="currentColor" /><g stroke="currentColor" strokeWidth="2" strokeLinecap="round">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (<line key={a} x1="12" y1="2.5" x2="12" y2="4.5" transform={`rotate(${a} 12 12)`} />))}</g></svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="14" height="14"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" /></svg>
+            )}
+          </span>
+        </button>
       </HStack>
     </HStack>
   );
@@ -114,14 +124,6 @@ function Hero() {
   return (
     <Grid columns={{ minWidth: 340, max: 2 }} gap={10} align="center">
       <VStack gap={5}>
-        <VStack gap={1}>
-          <Text size="xl" weight="bold" className="hero-name">
-            Urvish Trivedi, PhD
-          </Text>
-          <Text color="secondary" weight="medium">
-            {profile.title}
-          </Text>
-        </VStack>
         <Heading level={1} type="display-1" textWrap="balance">
           Robots and data systems for the{" "}
           <mark className="hl">physical world</mark>.
