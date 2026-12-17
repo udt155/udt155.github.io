@@ -1,0 +1,38 @@
+/* Page-level rules Astryx components don't cover: the ivory page, the sticky nav, panels and rows. */
+:root {
+  --ivory: #faf6ec; --paper: #fffdf7; --line: #e7dfcb; --ink: #1e1c17; --yellow: #f5c83b; --butter: #fcefc2;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 80px; background: var(--ivory); }
+body { background: var(--ivory); color: var(--ink); overflow-x: clip; }
+h1, h2, h3 { letter-spacing: -0.02em; }
+
+.nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--ivory) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { font-family: 'Space Grotesk', sans-serif; font-size: 18px; }
+.page { margin-inline: auto; width: 100%; }
+
+.hl { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); color: inherit; padding-inline: 2px; }
+
+.figure-panel { background: var(--butter); border-radius: 20px; }
+.arm-frame { width: 100%; min-height: 360px; border: 0; display: block; background: transparent; }
+
+.stats { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); overflow: hidden; }
+.stat { border-inline-start: 1px solid var(--line); margin-inline-start: -1px; }
+.stat-num { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.card:hover { border-color: #cfc5ac; transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(60, 48, 20, .35); }
+.card-foot { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); }
+
+.group-label { padding-block: 16px 4px; }
+.pub-row, .job, .row { padding-block: 16px; border-top: 1px solid var(--line); }
+.pub-year { flex: 0 0 3.5em; padding-top: 2px; }
+.job-years { flex: 0 0 11em; padding-top: 6px; }
+
+.contact { background: var(--yellow); border-radius: 24px; }
+
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .job { flex-direction: column; gap: 4px; }
+  .job-years { flex-basis: auto; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card { transition: none; } }
